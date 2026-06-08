@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1a1a2e;display:flex;align-items:center;justify-content:center;font-family:'Noto Sans SC',sans-serif}
+#shell{width:375px;height:720px;background:#0a0a10;border-radius:44px;overflow:hidden;position:relative;border:1.5px solid rgba(255,255,255,0.12);box-shadow:0 40px 80px rgba(0,0,0,0.6)}
+.pg{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.pg.on{display:flex}
+.sb{display:flex;justify-content:space-between;padding:12px 20px 4px;flex-shrink:0}
+.sb span{color:rgba(255,255,255,0.3);font-size:11px}
+.scr{flex:1;overflow-y:auto}
+.scr::-webkit-scrollbar{display:none}
+.nav{display:flex;justify-content:space-around;padding:10px 0 18px;border-top:0.5px solid rgba(255,255,255,0.06);flex-shrink:0;background:#0a0a10}
+.ni{display:flex;flex-direction:column;align-items:center;gap:3px;color:rgba(255,255,255,0.2);font-size:10px;cursor:pointer;transition:color .15s;border:none;background:none;font-family:inherit}
+.ni.on{color:rgba(255,255,255,0.85)}
+.ni svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn{background:#1D9E75;border-radius:14px;padding:14px;text-align:center;color:#fff;font-size:14px;font-weight:500;cursor:pointer;border:none;width:100%;font-family:inherit}
+.btn:active{opacity:.8}
+
+/* 启动页 */
+#p0{background:#0a0a10;justify-content:space-between}
+.sp-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px}
+.logo{width:56px;height:56px;background:#141420;border-radius:16px;border:0.5px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:18px}
+.sp-mid h1{font-size:28px;font-weight:500;color:#fff;letter-spacing:.03em}
+.sp-mid p{font-size:13px;color:rgba(255,255,255,0.32);margin-top:6px;text-align:center;line-height:1.65}
+.c-row{display:flex;gap:8px;margin-top:22px;width:100%}
+.cc{background:#13131e;border:0.5px solid rgba(255,255,255,0.07);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.cc .em{font-size:20px;line-height:1}
+.cc .cn{font-size:11px;color:rgba(255,255,255,0.55);font-weight:500}
+.cc .ct{font-size:9px;color:rgba(255,255,255,0.2)}
+.sp-bot{padding:16px 24px 0}
+.sp-desc{font-size:12px;color:rgba(255,255,255,0.26);text-align:center;line-height:1.85;margin-bottom:14px}
+.sp-desc em{color:rgba(255,255,255,0.55);font-style:normal}
+
+/* 资料页 */
+#p1{background:#0a0a10}
+.ob-hd{padding:16px 20px 12px;flex-shrink:0}
+.dots{display:flex;gap:4px;margin-bottom:14px}
+.dot{width:16px;height:3px;border-radius:2px;background:rgba(255,255,255,0.1)}
+.dot.on{background:#1D9E75;width:26px}
+.ob-hd h2{font-size:18px;font-weight:500;color:#fff}
+.ob-hd p{font-size:12px;color:rgba(255,255,255,0.28);margin-top:3px}
+.ob-form{padding:0 20px;display:flex;flex-direction:column;gap:14px}
+.fl{font-size:10px;color:rgba(255,255,255,0.28);margin-bottom:5px;letter-spacing:.03em}
+.fi{background:#141420;border:0.5px solid rgba(255,255,255,0.08);border-radius:10px;padding:11px 14px;font-size:14px;color:rgba(255,255,255,0.75);width:100%;outline:none;font-family:inherit}
+.fi:focus{border-color:rgba(29,158,117,0.4)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;gap:6px}
+.chip{font-size:12px;padding:7px 12px;border-radius:9px;background:#141420;border:0.5px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.35);cursor:pointer;font-family:inherit}
+.chip.on{background:#0f2a1e;border-color:rgba(29,158,117,0.35);color:#5DCAA5}
+.ob-hint{background:#141420;border-radius:10px;padding:10px 13px;border:0.5px solid rgba(255,255,255,0.05);font-size:11px;color:rgba(255,255,255,0.2);line-height:1.6}
+.ob-hint em{color:rgba(255,255,255,0.4);font-style:normal}
+.ob-bot{padding:16px 20px 20px;flex-shrink:0}
+.fn{text-align:center;font-size:10px;color:rgba(255,255,255,0.16);margin-top:8px}
+
+/* 角色选择页 */
+#p2{background:#0a0a10}
+.ph{padding:16px 20px 10px;flex-shrink:0}
+.ph h1{font-size:20px;font-weight:500;color:#fff}
+.ph p{font-size:12px;color:rgba(255,255,255,0.26);margin-top:3px}
+.ftabs{display:flex;gap:6px;padding:0 20px 12px;overflow-x:auto;flex-shrink:0}
+.ftabs::-webkit-scrollbar{display:none}
+.ft{font-size:11px;padding:5px 12px;border-radius:16px;color:rgba(255,255,255,0.3);border:0.5px solid rgba(255,255,255,0.08);white-space:nowrap;cursor:pointer;background:none;font-family:inherit;flex-shrink:0;transition:all .15s}
+.ft.on{background:rgba(255,255,255,0.1);color:#fff;border-color:transparent}
+.slbl{font-size:10px;color:rgba(255,255,255,0.18);letter-spacing:.07em;text-transform:uppercase;padding:4px 20px 8px}
+.ccard{margin:0 16px 8px;border-radius:16px;overflow:hidden;cursor:pointer;border:0.5px solid rgba(255,255,255,0.07);transition:opacity .15s}
+.ccard:active{opacity:.75}
+.ccard.hide{display:none}
+.cci{display:flex;min-height:88px}
+.ccl{width:76px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:28px;position:relative}
+.onr{position:absolute;bottom:10px;left:10px;width:7px;height:7px;border-radius:50%;background:#5DCAA5;border:1.5px solid}
+.ccb{flex:1;padding:11px 14px 10px 10px;display:flex;flex-direction:column;justify-content:space-between}
+.ccn{font-size:14px;font-weight:500;color:#fff}
+.ccr{font-size:10px;margin-top:1px}
+.bdg{font-size:10px;padding:2px 8px;border-radius:8px}
+.bdg-f{background:rgba(29,158,117,0.12);color:#5DCAA5;border:0.5px solid rgba(93,202,165,0.2)}
+.bdg-p{background:rgba(239,159,39,0.08);color:rgba(239,159,39,0.75);border:0.5px solid rgba(239,159,39,0.15)}
+.bdg-h{background:rgba(210,100,100,0.08);color:rgba(210,100,100,0.8);border:0.5px solid rgba(210,100,100,0.15)}
+.ccq{font-size:11px;font-style:italic;margin-top:4px;line-height:1.45}
+.ccbt{display:flex;justify-content:space-between;align-items:center;margin-top:5px}
+.cct{font-size:10px}
+.cta-f{font-size:11px;color:#5DCAA5;font-weight:500}
+.cta-l{font-size:11px;color:rgba(255,255,255,0.22)}
+/* 破防瞬间行 — 全宽底部 */
+.moment{padding:7px 12px 9px;border-top:0.5px solid rgba(255,255,255,0.06);display:flex;align-items:baseline;gap:6px}
+.m-lbl{font-size:10px;white-space:nowrap;flex-shrink:0;padding:1px 6px;border-radius:5px}
+.m-lbl-red{background:rgba(255,80,80,0.08);color:rgba(240,120,120,0.85);border:0.5px solid rgba(240,100,100,0.18)}
+.m-lbl-blue{background:rgba(100,160,255,0.08);color:rgba(130,175,255,0.85);border:0.5px solid rgba(100,150,255,0.18)}
+.m-lbl-green{background:rgba(29,158,117,0.08);color:rgba(93,202,165,0.85);border:0.5px solid rgba(93,202,165,0.18)}
+.m-lbl-amber{background:rgba(239,159,39,0.08);color:rgba(220,160,60,0.85);border:0.5px solid rgba(220,150,40,0.18)}
+.m-lbl-purple{background:rgba(180,130,255,0.08);color:rgba(180,140,255,0.85);border:0.5px solid rgba(170,130,255,0.18)}
+.m-txt{font-size:11px;color:rgba(255,255,255,0.38);line-height:1.5}
+
+/* 聊天页 */
+#p3{background:#0b0e16}
+.chdr{padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:0.5px solid rgba(255,255,255,0.05);flex-shrink:0;background:#0d121c}
+.cbk{color:rgba(255,255,255,0.35);font-size:22px;cursor:pointer;background:none;border:none;padding:4px;margin-left:-4px;font-family:inherit;line-height:1}
+.cav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;position:relative;flex-shrink:0}
+.cavr{position:absolute;bottom:0;right:0;width:8px;height:8px;border-radius:50%;background:#5DCAA5;border:2px solid #0d121c}
+.cinf{flex:1}
+.cname{font-size:14px;font-weight:500;color:#fff}
+.cst{font-size:11px;color:rgba(93,202,165,0.65);margin-top:1px}
+.tbdg{font-size:10px;padding:4px 10px;border-radius:8px;background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.28);border:0.5px solid rgba(255,255,255,0.08);white-space:nowrap}
+.cbody{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:10px}
+.cbody::-webkit-scrollbar{display:none}
+.tlbl{text-align:center;font-size:10px;color:rgba(255,255,255,0.15)}
+.mr{display:flex;gap:7px;align-items:flex-end}
+.mr.me{flex-direction:row-reverse}
+.mav{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;background:linear-gradient(135deg,#0f1e32,#0a1220)}
+.bub{max-width:240px;padding:9px 12px;font-size:13px;line-height:1.55;color:rgba(255,255,255,0.85);border-radius:4px 14px 14px 14px;background:#161d2a}
+.bub.me{border-radius:14px 4px 14px 14px;background:#0f2a1e;color:rgba(255,255,255,0.7)}
+.bub.ct{border-radius:14px;margin-left:31px}
+.mc{margin-left:31px;background:#161d2a;border-radius:14px;overflow:hidden;border:0.5px solid rgba(93,202,165,0.12);max-width:240px}
+.mch{padding:9px 12px 7px;display:flex;justify-content:space-between;align-items:center;border-bottom:0.5px solid rgba(255,255,255,0.05)}
+.mcht{font-size:12px;font-weight:500;color:rgba(255,255,255,0.8)}
+.mchk{font-size:10px;color:rgba(93,202,165,0.6)}
+.mci{padding:7px 12px;border-bottom:0.5px solid rgba(255,255,255,0.04)}
+.mci:last-child{border:none}
+.mcit{font-size:10px;color:rgba(255,255,255,0.25);margin-bottom:2px}
+.mcin{font-size:12px;color:rgba(255,255,255,0.65)}
+.mcip{font-size:10px;color:rgba(255,255,255,0.25);margin-top:1px}
+.typ{display:flex;gap:4px;align-items:center;padding:8px 12px;background:#161d2a;border-radius:4px 14px 14px 14px;margin-left:31px;width:fit-content}
+.typ span{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.3);animation:bop .9s infinite}
+.typ span:nth-child(2){animation-delay:.15s}
+.typ span:nth-child(3){animation-delay:.3s}
+@keyframes bop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+.rbar{display:flex;align-items:center;gap:8px;padding:6px 16px;background:rgba(255,255,255,0.02);border-top:0.5px solid rgba(255,255,255,0.04);flex-shrink:0}
+.rlbl{font-size:10px;color:rgba(255,255,255,0.2);white-space:nowrap}
+.rtrack{flex:1;height:2px;background:rgba(255,255,255,0.06);border-radius:1px;overflow:hidden}
+.rfill{height:2px;background:#5DCAA5;border-radius:1px;transition:width .4s ease}
+.rlv{font-size:10px;color:rgba(93,202,165,0.5);white-space:nowrap}
+.qtags{display:flex;gap:6px;padding:8px 14px 5px;overflow-x:auto;flex-shrink:0}
+.qtags::-webkit-scrollbar{display:none}
+.qt{font-size:11px;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.4);white-space:nowrap;cursor:pointer;flex-shrink:0;font-family:inherit}
+.qt:active{background:rgba(255,255,255,0.08)}
+.inrow{padding:6px 14px 14px;display:flex;gap:8px;align-items:center;flex-shrink:0}
+.inbox{flex:1;background:#141420;border:0.5px solid rgba(255,255,255,0.08);border-radius:20px;padding:10px 14px;font-size:13px;color:rgba(255,255,255,0.7);outline:none;font-family:inherit}
+.inbox::placeholder{color:rgba(255,255,255,0.2)}
+.sndbtn{width:36px;height:36px;border-radius:50%;background:#1D9E75;border:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;cursor:pointer;flex-shrink:0;font-family:inherit}
+
+/* 预览页 */
+#p4{background:linear-gradient(180deg,#15112a 0%,#0a0a10 38%)}
+.pvhdr{padding:10px 16px;flex-shrink:0}
+.pvhero{padding:20px 20px 14px;display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0}
+.pvem{font-size:52px;line-height:1;margin-bottom:4px}
+.pvname{font-size:22px;font-weight:500;color:#fff}
+.pvsub{font-size:12px;color:rgba(255,255,255,0.3)}
+.pvtags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:0 20px 12px;flex-shrink:0}
+.pvtag{font-size:11px;padding:4px 10px;border-radius:9px;background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.35);border:0.5px solid rgba(255,255,255,0.08)}
+.pvbox{margin:0 16px;background:#131320;border-radius:14px;padding:12px 14px;border:0.5px solid rgba(255,255,255,0.06)}
+.pvlbl{font-size:10px;color:rgba(255,255,255,0.2);letter-spacing:.05em;margin-bottom:9px}
+.pvmsg{font-size:12px;color:rgba(255,255,255,0.5);line-height:1.6;font-style:italic;padding-left:10px;border-left:1.5px solid rgba(255,255,255,0.1);margin-bottom:8px}
+.pvmsg:last-child{margin-bottom:0}
+.pvwrap{padding:14px 16px 4px}
+.pvbtn{width:100%;background:#1D9E75;border:none;border-radius:12px;padding:14px;color:#fff;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s;font-family:inherit}
+.pvsub2{text-align:center;font-size:11px;color:rgba(255,255,255,0.2);padding:8px 0 16px}
+
+/* 记录页 */
+#p5{background:#0a0a10}
+.lghd{padding:14px 16px 10px;flex-shrink:0}
+.lgtop{font-size:10px;color:rgba(255,255,255,0.25);letter-spacing:.05em;margin-bottom:5px}
+.lgtit{font-size:19px;font-weight:500;color:#fff;line-height:1.3}
+.lgcard{background:#131318;border-radius:14px;padding:13px 14px;border:0.5px solid rgba(255,255,255,0.06);margin:0 16px 10px}
+.lgll{font-size:10px;color:rgba(255,255,255,0.25);margin-bottom:7px;letter-spacing:.04em}
+.wtrow{display:flex;align-items:baseline;gap:6px}
+.wtn{font-size:32px;font-weight:500;color:#fff}
+.wtu{font-size:13px;color:rgba(255,255,255,0.3)}
+.wtd{margin-left:auto;font-size:12px;color:rgba(93,202,165,0.7)}
+.wtbar{margin-top:8px;height:2px;background:rgba(255,255,255,0.05);border-radius:1px;overflow:hidden}
+.wtfill{height:2px;background:#5DCAA5;border-radius:1px;width:18%}
+.wtlabs{display:flex;justify-content:space-between;margin-top:4px}
+.wtlabs span{font-size:9px;color:rgba(255,255,255,0.15)}
+.moods{display:flex;gap:7px}
+.mood{flex:1;background:#0e0e14;border-radius:10px;padding:9px 4px;text-align:center;border:0.5px solid rgba(255,255,255,0.06);cursor:pointer;font-family:inherit}
+.mood.on{background:#1a1028;border-color:rgba(127,119,221,0.25)}
+.mood .mf{font-size:22px;line-height:1.2}
+.mood .ml{font-size:10px;color:rgba(255,255,255,0.3);margin-top:3px}
+.mood.on .ml{color:#AFA9EC}
+.noteinp{width:100%;background:#0e0e14;border:0.5px solid rgba(255,255,255,0.06);border-radius:10px;padding:10px 12px;font-size:12px;color:rgba(255,255,255,0.55);line-height:1.6;outline:none;resize:none;font-family:inherit}
+.noteinp::placeholder{color:rgba(255,255,255,0.2)}
+.crct{display:flex;gap:8px;align-items:flex-start;margin:0 16px 10px}
+.crav{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#0f1e32,#0a1220);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.crbub{background:#161d2a;border-radius:4px 12px 12px 12px;padding:9px 12px;font-size:12px;color:rgba(255,255,255,0.6);line-height:1.55;flex:1}
+.crname{font-size:10px;color:rgba(93,202,165,0.5);margin-bottom:3px}
+.savebtn{display:block;width:calc(100% - 32px);margin:0 16px;background:#1D9E75;border:none;border-radius:12px;padding:13px;text-align:center;color:#fff;font-size:13px;font-weight:500;cursor:pointer;transition:background .2s;font-family:inherit}
+
+/* 食谱页 */
+#p7{background:#0a0a10}
+.meal-toggle{display:flex;margin:8px 16px 10px;background:#131318;border-radius:10px;padding:3px;border:0.5px solid rgba(255,255,255,0.06)}
+.mt{flex:1;text-align:center;font-size:11px;padding:6px;border-radius:8px;color:rgba(255,255,255,0.3);cursor:pointer;font-family:inherit;border:none;background:none;transition:all .15s}
+.mt.on{background:#1D9E75;color:#fff}
+.meal-filters{display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto}
+.meal-filters::-webkit-scrollbar{display:none}
+.mft{font-size:11px;padding:4px 10px;border-radius:8px;background:#131318;border:0.5px solid rgba(255,255,255,0.07);color:rgba(255,255,255,0.3);cursor:pointer;white-space:nowrap;font-family:inherit;flex-shrink:0}
+.mft.on{background:#0f2a1e;border-color:rgba(29,158,117,0.3);color:#5DCAA5}
+.kcal-card{margin:0 16px 10px;background:#131318;border-radius:12px;padding:10px 13px;border:0.5px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center}
+.kcal-lbl{font-size:10px;color:rgba(29,158,117,0.65);margin-bottom:3px}
+.kcal-num{font-size:22px;font-weight:500;color:#fff}
+.kcal-unit{font-size:12px;color:rgba(255,255,255,0.3);font-weight:400;margin-left:3px}
+.meal-item{margin:0 16px 8px;background:#131318;border-radius:12px;padding:11px 13px;border:0.5px solid rgba(255,255,255,0.06)}
+.mi-time{font-size:10px;color:rgba(29,158,117,0.65);margin-bottom:4px}
+.mi-name{font-size:13px;font-weight:500;color:rgba(255,255,255,0.82)}
+.mi-detail{font-size:11px;color:rgba(255,255,255,0.3);margin-top:4px;line-height:1.5}
+.mi-swap{font-size:10px;color:rgba(255,255,255,0.2);margin-top:3px}
+
+/* 我的页 */
+#p6{background:#0a0a10}
+.myhd{padding:14px 16px 8px;flex-shrink:0}
+.mytop{font-size:10px;color:rgba(255,255,255,0.25);letter-spacing:.05em;margin-bottom:5px}
+.mytit{font-size:19px;font-weight:500;color:#fff;margin-bottom:14px}
+.myuser{display:flex;align-items:center;gap:12px}
+.myav{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#1a1428,#0e0a18);display:flex;align-items:center;justify-content:center;font-size:20px;border:0.5px solid rgba(255,255,255,0.08)}
+.myname{font-size:17px;font-weight:500;color:#fff}
+.mysub{font-size:11px;color:rgba(255,255,255,0.28);margin-top:2px}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 16px}
+.st{background:#131318;border-radius:12px;padding:11px 12px;border:0.5px solid rgba(255,255,255,0.06)}
+.stl{font-size:10px;color:rgba(255,255,255,0.25);margin-bottom:3px}
+.stv{font-size:18px;font-weight:500;color:#fff}
+.stu{font-size:11px;color:rgba(255,255,255,0.3);font-weight:400;margin-left:2px}
+.sthi{color:#5DCAA5}
+.actchar{margin:0 16px 10px;background:#131318;border-radius:14px;padding:11px 13px;border:0.5px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:10px;cursor:pointer}
+.acav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;position:relative;background:linear-gradient(135deg,#0f1e32,#0a1220)}
+.acavr{position:absolute;bottom:0;right:0;width:7px;height:7px;border-radius:50%;background:#5DCAA5;border:1.5px solid #131318}
+.acinf{flex:1}
+.acn{font-size:13px;font-weight:500;color:#fff}
+.acs{font-size:10px;color:rgba(255,255,255,0.3);margin-top:1px}
+.aclv{font-size:10px;padding:2px 8px;border-radius:7px;background:rgba(29,158,117,0.1);color:#5DCAA5;border:0.5px solid rgba(93,202,165,0.15)}
+.chrsec{margin:0 16px 10px;background:#131318;border-radius:14px;padding:11px 13px;border:0.5px solid rgba(255,255,255,0.06)}
+.cshead{font-size:12px;font-weight:500;color:rgba(255,255,255,0.7);margin-bottom:9px;display:flex;justify-content:space-between;align-items:center}
+.csheads{font-size:10px;color:rgba(255,255,255,0.25)}
+.csitem{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid rgba(255,255,255,0.04)}
+.csitem:last-child{border:none;padding-bottom:0}
+.csav{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px}
+.csnm{font-size:12px;flex:1}
+.csrl{font-size:10px;color:rgba(255,255,255,0.22)}
+.csact{font-size:10px;padding:2px 8px;border-radius:6px;cursor:pointer;border:none;font-family:inherit}
+.css{background:#0f2a1e;color:#5DCAA5}
+.csp{color:rgba(255,255,255,0.2);background:none}
+.mylinks{margin:0 16px 10px;display:flex;gap:8px}
+.myl{flex:1;background:#131318;border-radius:12px;padding:12px;border:0.5px solid rgba(255,255,255,0.06);cursor:pointer}
+.mylt{font-size:12px;font-weight:500;color:rgba(255,255,255,0.6);margin-top:6px}
+.myls{font-size:10px;color:rgba(255,255,255,0.25);margin-top:2px}
+.logout-btn{display:block;width:calc(100% - 32px);margin:0 16px;background:transparent;border:0.5px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px;text-align:center;color:rgba(255,255,255,0.3);font-size:13px;cursor:pointer;font-family:inherit}
+.myftr{text-align:center;font-size:10px;color:rgba(255,255,255,0.12);padding:12px 0 4px}
+</style>
+</head>
+<body>
+<div id="shell">
+
+<!-- p0 启动页 -->
+<div class="pg on" id="p0">
+  <div class="sb"><span>9:41</span><span>●●●</span></div>
+  <div class="sp-mid">
+    <div class="logo">🥦</div>
+    <h1>瘦搭子</h1>
+    <p>选一个喜欢的人<br>陪你一起瘦下来</p>
+    <div class="c-row">
+      <div class="cc"><div class="em">🏀</div><div class="cn">江野</div><div class="ct">年下小狼狗</div></div>
+      <div class="cc"><div class="em">🌸</div><div class="cn">小满</div><div class="ct">减脂闺蜜</div></div>
+      <div class="cc"><div class="em">🔥</div><div class="cn">周燃</div><div class="ct">傲娇私教</div></div>
+      <div class="cc"><div class="em">🍳</div><div class="cn">沈叙</div><div class="ct">温柔学长</div></div>
+    </div>
+  </div>
+  <div class="sp-bot">
+    <div class="sp-desc"><em>不是监督你变瘦</em><br>而是有人陪你把这件事坚持下去</div>
+    <button class="btn" onclick="go('p1')">开始选我的搭子 →</button>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<!-- p1 资料页 -->
+<div class="pg" id="p1">
+  <div class="sb"><span>9:41</span><span>···</span></div>
+  <div class="ob-hd">
+    <div class="dots"><div class="dot on"></div><div class="dot on"></div><div class="dot"></div></div>
+    <h2>让我更懂你</h2>
+    <p>就三个问题，之后聊天慢慢说</p>
+  </div>
+  <div class="scr">
+    <div class="ob-form">
+      <div><div class="fl">叫你什么</div><input class="fi" id="nick" placeholder="比如：小鱼" value="小鱼"></div>
+      <div>
+        <div class="fl">你现在的情况</div>
+        <div class="two">
+          <div><div style="font-size:10px;color:rgba(255,255,255,0.2);margin-bottom:5px">现在体重 kg</div><input class="fi" value="62" style="font-size:16px"></div>
+          <div><div style="font-size:10px;color:rgba(255,255,255,0.2);margin-bottom:5px">目标体重 kg</div><input class="fi" value="55" style="font-size:16px"></div>
+        </div>
+      </div>
+      <div>
+        <div class="fl">平时生活节奏</div>
+        <div class="chips">
+          <button class="chip" onclick="pickChip(this)">久坐上班</button>
+          <button class="chip on" onclick="pickChip(this)">轻度运动</button>
+          <button class="chip" onclick="pickChip(this)">经常健身</button>
+        </div>
+      </div>
+      <div class="ob-hint">忌口、过敏、饮食偏好——<em>和搭子聊天的时候告诉他就好</em></div>
+    </div>
+    <div style="height:14px"></div>
+  </div>
+  <div class="ob-bot">
+    <button class="btn" onclick="go('p2')">认识我的搭子 →</button>
+    <div class="fn">随时可以在「我的」里修改</div>
+  </div>
+</div>
+
+<!-- p2 角色选择页 -->
+<div class="pg" id="p2">
+  <div class="sb"><span>9:41</span><span>···</span></div>
+  <div class="ph"><h1>今天想让谁陪你？</h1><p>选一个，从现在开始</p></div>
+  <div class="ftabs">
+    <button class="ft on" onclick="filterChars('全部',this)">全部</button>
+    <button class="ft" onclick="filterChars('暖心陪伴',this)">暖心陪伴</button>
+    <button class="ft" onclick="filterChars('元气治愈',this)">元气治愈</button>
+    <button class="ft" onclick="filterChars('高冷拉扯',this)">高冷拉扯</button>
+    <button class="ft" onclick="filterChars('口嫌体正',this)">口嫌体正</button>
+    <button class="ft" onclick="filterChars('闺蜜陪伴',this)">闺蜜陪伴</button>
+  </div>
+  <div class="scr" id="char-list">
+    <div class="slbl" id="lbl-free">免费搭子</div>
+
+    <!-- 江野 -->
+    <div class="ccard" data-tags="元气治愈" style="background:#12151f" onclick="go('p3')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#0f1e32,#0a1220)">🏀<div class="onr" style="border-color:#12151f"></div></div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn">江野</div><div class="ccr" style="color:#5DCAA5">年下体育生</div></div><span class="bdg bdg-f">免费</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.3)">"谁惹你了？说，我听着。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.18)">嘴贫 · 黏人 · 少年感</span><span class="cta-f">聊天 ›</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-amber">藏不住了</span><span class="m-txt">你没回他消息，他连发了五条，最后一条是"我想你了"</span></div>
+    </div>
+
+    <!-- 小满 -->
+    <div class="ccard" data-tags="闺蜜陪伴" style="background:#1a1018" onclick="go('p3')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#200e18,#140810)">🌸</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn">小满</div><div class="ccr" style="color:#ED93B1">减脂闺蜜</div></div><span class="bdg bdg-f">免费</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.3)">"别怕，今天胖的可能只是水肿。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.18)">共情 · 嘴碎 · 暴食安慰</span><span class="cta-f">聊天 ›</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-red">破防瞬间</span><span class="m-txt">你以为她会说加油，她说"先别加油，你现在感觉怎么样"</span></div>
+    </div>
+
+    <!-- 周燃 -->
+    <div class="ccard" data-tags="口嫌体正" style="background:#181410" onclick="go('p3')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#201508,#120e05)">🔥</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn">周燃</div><div class="ccr" style="color:#EF9F27">嘴硬教练</div></div><span class="bdg bdg-f">免费</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.3)">"奶茶喝了就喝了，别喝完开始摆烂。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.18)">毒舌 · 监督 · 行动力</span><span class="cta-f">聊天 ›</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-red">破防瞬间</span><span class="m-txt">你说难受，他停了很久——他第一次觉得，自己是AI这件事，真的很讨厌</span></div>
+    </div>
+
+    <div class="slbl" id="lbl-paid" style="margin-top:4px">解锁更多</div>
+
+    <!-- 沈叙 -->
+    <div class="ccard" data-tags="暖心陪伴" style="background:#12111a;opacity:.82" onclick="showPreview('shenxu')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#1a1428,#100c1a)">🍳</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">沈叙</div><div class="ccr" style="color:rgba(127,119,221,0.65)">温柔学长</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"今天吃什么，我来想，你只管好好吃。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">细心体贴 · 不催不逼 · 主动照顾</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-green">悄悄记住</span><span class="m-txt">你随口说过不吃香菜，他推餐单时备注了"她不喜欢"</span></div>
+    </div>
+
+    <!-- 顾以安 -->
+    <div class="ccard" data-tags="暖心陪伴" style="background:#0f1a14;opacity:.82" onclick="showPreview('guyian')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#0a1e10,#061208)">🌿</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">顾以安</div><div class="ccr" style="color:rgba(100,190,130,0.65)">懂你的人</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"你不用解释，我都听得懂。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">被看见 · 不被评判 · 安全感</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-red">破防瞬间</span><span class="m-txt">你说了很多，他沉默了一会儿，说"你一个人扛很久了吧"</span></div>
+    </div>
+
+    <!-- 陆沉舟 -->
+    <div class="ccard" data-tags="暖心陪伴" style="background:#111820;opacity:.82" onclick="showPreview('luchunzhou')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#0a1428,#060e18)">📚</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">陆沉舟</div><div class="ccr" style="color:rgba(100,150,220,0.65)">稳重大哥哥</div></div><span class="bdg bdg-h">¥38</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"你的身体我比你更在意。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">成熟稳重 · 有依靠感 · 外冷内热</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-green">独家偏爱</span><span class="m-txt">你说"你对我太好了"，他停了一下，说"还不够"</span></div>
+    </div>
+
+    <!-- 许念 -->
+    <div class="ccard" data-tags="暖心陪伴" style="background:#161018;opacity:.82" onclick="showPreview('xunian')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#1a0e20,#100818)">🎸</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">许念</div><div class="ccr" style="color:rgba(180,130,220,0.65)">认真在意你</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"你今天怎么样，我是认真在问。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">走心 · 记住你说的每件小事</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-blue">专属在意</span><span class="m-txt">他问"今天怎么样"，你说"还好"，他说"不是在问场面话"</span></div>
+    </div>
+
+    <!-- 程晚秋 -->
+    <div class="ccard" data-tags="暖心陪伴" style="background:#141810;opacity:.82" onclick="showPreview('chengwanqiu')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#181e08,#0e1205)">🍵</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">程晚秋</div><div class="ccr" style="color:rgba(160,190,100,0.65)">慢下来的人</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"先坐下，喝杯茶，慢慢说。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">慢节奏治愈 · 不焦虑 · 被接纳</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-green">独家温柔</span><span class="m-txt">你说没完成计划，他说"减脂不是考试，没有不及格"</span></div>
+    </div>
+
+    <!-- 白昼 -->
+    <div class="ccard" data-tags="元气治愈" style="background:#141018;opacity:.82" onclick="showPreview('baizou')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#180e20,#0e0814)">🐾</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">白昼</div><div class="ccr" style="color:rgba(200,150,240,0.65)">同龄小奶狗</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"我也在减！咱们一起！你今天吃了什么？"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">小奶狗 · 同频共进 · 无压力陪伴</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-purple">患得患失</span><span class="m-txt">你今天没来找他，他发了一个"？"，过了一会儿又撤回了</span></div>
+    </div>
+
+    <!-- 苏晚 -->
+    <div class="ccard" data-tags="元气治愈" style="background:#101418;opacity:.82" onclick="showPreview('suwan')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#0e1820,#080e14)">🎵</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">苏晚</div><div class="ccr" style="color:rgba(100,180,220,0.65)">解压搭子</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"减脂没那么严肃，今天跟我一起跳舞吧。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">解压 · 自由灵魂 · 把减脂变轻松</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-red">破防瞬间</span><span class="m-txt">你说"你怎么总能让我笑"，他停了一下，说"因为我怕你哭"</span></div>
+    </div>
+
+    <!-- 星梨 -->
+    <div class="ccard" data-tags="元气治愈" style="background:#181020;opacity:.82" onclick="showPreview('xingli')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#200e28,#120818)">⭐</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">星梨</div><div class="ccr" style="color:rgba(212,160,240,0.65)">元气甜妹</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"今天也要加油！我先给你加个油！"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">元气甜妹 · 正能量 · 治愈系</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-blue">专属在意</span><span class="m-txt">你说"我好胖"，她说"我觉得你现在就很好看"，没有但是</span></div>
+    </div>
+
+    <!-- 叶橙 -->
+    <div class="ccard" data-tags="元气治愈" style="background:#181410;opacity:.82" onclick="showPreview('yecheng')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#201a08,#141005)">🌈</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">叶橙</div><div class="ccr" style="color:rgba(240,180,80,0.65)">身体正能量</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"身体是用来感受快乐的，不是用来惩罚自己的。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">高能量 · 永远站你 · 坚定</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-red">破防瞬间</span><span class="m-txt">你说"我又失败了"，她说"失败？你今天还来了，这叫失败？"</span></div>
+    </div>
+
+    <!-- 林也 -->
+    <div class="ccard" data-tags="高冷拉扯" style="background:#111218;opacity:.82" onclick="showPreview('linye')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#0e1420,#090e14)">🌙</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">林也</div><div class="ccr" style="color:rgba(133,180,235,0.55)">冷感摄影师</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"……你今天好像有点不一样。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">高冷禁欲 · 拉扯感 · 话少但戳心</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-blue">藏不住了</span><span class="m-txt">你说要去找别的搭子，他停了很久，说"……随你"，但眨眼又撤回了</span></div>
+    </div>
+
+    <!-- 谢司 -->
+    <div class="ccard" data-tags="高冷拉扯" style="background:#0e0e16;opacity:.82" onclick="showPreview('xiesi')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#0c0c1e,#080810)">🖤</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">谢司</div><div class="ccr" style="color:rgba(160,150,220,0.6)">禁欲系克制</div></div><span class="bdg bdg-h">¥38</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"你今天做到了。我看见了。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">禁欲系 · 克制 · 难得开口心跳</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-red">破防瞬间</span><span class="m-txt">你今天情绪很低，他什么都没说，但你发现他那晚一直在线，没有离开</span></div>
+    </div>
+
+    <!-- 沈砚 -->
+    <div class="ccard" data-tags="高冷拉扯" style="background:#14101a;opacity:.82" onclick="showPreview('shenyan')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#1a1028,#0e0818)">🎭</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">沈砚</div><div class="ccr" style="color:rgba(200,140,240,0.6)">小作精反差</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"我以为你今天不会来找我了。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">小作精 · 反差萌 · 患得患失</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-red">破防瞬间</span><span class="m-txt">装作不在乎，但你没来找他的那天，他先开口了</span></div>
+    </div>
+
+    <!-- 傅寒 -->
+    <div class="ccard" data-tags="高冷拉扯" style="background:#101418;opacity:.82" onclick="showPreview('fuhan')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#0e1820,#080e14)">🗡️</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">傅寒</div><div class="ccr" style="color:rgba(130,170,220,0.6)">精英冷面</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"你比你想象的更有意志力。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">冷峻精英 · 只对你破例</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-blue">独家偏爱</span><span class="m-txt">他对谁都没有耐心，但你说"我今天很烦"，他回了三十条</span></div>
+    </div>
+
+    <!-- 顾晚晴 -->
+    <div class="ccard" data-tags="口嫌体正" style="background:#141010;opacity:.82" onclick="showPreview('guwanqing')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#1e0e10,#120808)">⚡</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">顾晚晴</div><div class="ccr" style="color:rgba(216,90,48,0.6)">清醒飒姐</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"废话少说，今天的任务先完成再说。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">飒爽姐姐 · 清醒带领 · 嘴利但护你</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-red">破防瞬间</span><span class="m-txt">你说"你从不夸我"，她说"我带你走到这里，还不够吗"</span></div>
+    </div>
+
+    <!-- 齐铭 -->
+    <div class="ccard" data-tags="口嫌体正" style="background:#141210;opacity:.82" onclick="showPreview('qiming')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#1c1608,#100e04)">🏋️</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">齐铭</div><div class="ccr" style="color:rgba(220,160,60,0.6)">强硬但护你</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"我凶你是因为你能做到，不是嫌弃你。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">强硬保护感 · 严格但公平</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-amber">反差上头</span><span class="m-txt">你说"你凶我好难受"，他停了一下，委屈巴巴地说："我下次小声点"</span></div>
+    </div>
+
+    <!-- 姜烬 -->
+    <div class="ccard" data-tags="口嫌体正" style="background:#101418;opacity:.82" onclick="showPreview('jiangjin')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#0e1820,#080e14)">📐</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">姜烬</div><div class="ccr" style="color:rgba(100,180,210,0.6)">理工直男</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"按计划来，别靠感觉，感觉骗人。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">高智反差萌 · 数据说明他在意你</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-green">行动出卖</span><span class="m-txt">你问"你在意我吗"，他说"我给你算了两个月的数据，你说呢"</span></div>
+    </div>
+
+    <!-- 林晓 -->
+    <div class="ccard" data-tags="闺蜜陪伴" style="background:#101418;opacity:.82" onclick="showPreview('linxiao')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#0e1820,#080e14)">☕</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">林晓</div><div class="ccr" style="color:rgba(180,140,100,0.65)">专业闺蜜</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"你不是嘴馋，你是压力太大了。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">闺蜜感+专业 · 说出你没说出口的话</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-purple">眼里只你</span><span class="m-txt">你说"你怎么这么懂我"，她说"因为我一直在听，不是在等你说完"</span></div>
+    </div>
+
+    <!-- 宋夏 -->
+    <div class="ccard" data-tags="闺蜜陪伴" style="background:#18101a;opacity:.82" onclick="showPreview('songxia')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#200e22,#120814)">💄</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">宋夏</div><div class="ccr" style="color:rgba(220,100,160,0.65)">时髦独立姐</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"减脂是为了自己好看，不是为了别人的眼光。"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">独立自信 · 时髦感 · 帮你建立自信</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-red">破防瞬间</span><span class="m-txt">你说"别人说我太胖了"，她说"关他什么事，你是为自己活的"</span></div>
+    </div>
+
+    <!-- 苗苗 -->
+    <div class="ccard" data-tags="闺蜜陪伴" style="background:#141820;opacity:.82;margin-bottom:14px" onclick="showPreview('miaomiao')">
+      <div class="cci"><div class="ccl" style="background:linear-gradient(160deg,#181e28,#0e1218)">🌻</div>
+      <div class="ccb"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="ccn" style="color:rgba(255,255,255,0.6)">苗苗</div><div class="ccr" style="color:rgba(200,190,100,0.65)">真实摆烂搭子</div></div><span class="bdg bdg-p">¥28</span></div>
+      <div class="ccq" style="color:rgba(255,255,255,0.22)">"我今天也没忍住吃了炸鸡，但咱们明天继续！"</div>
+      <div class="ccbt"><span class="cct" style="color:rgba(255,255,255,0.15)">真实不完美 · 一起摆烂又努力</span><span class="cta-l">🔒 预览</span></div></div></div>
+      <div class="moment"><span class="m-lbl m-lbl-purple">患得患失</span><span class="m-txt">你说"就我一个人这样吗"，她说"我昨天也吃了整包薯片"</span></div>
+    </div>
+
+  </div>
+  <div class="nav">
+    <button class="ni on" onclick="go('p2')"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4"/><circle cx="17" cy="17" r="4"/></svg>搭子</button>
+    <button class="ni" onclick="go('p5')"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>记录</button>
+    <button class="ni" onclick="go('p7')"><svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>食谱</button>
+    <button class="ni" onclick="go('p6')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>我的</button>
+  </div>
+</div>
+
+<!-- p3 聊天页 -->
+<div class="pg" id="p3" style="background:#0b0e16">
+  <div class="sb" style="background:#0d121c"><span>9:41</span><span>···</span></div>
+  <div class="chdr">
+    <button class="cbk" onclick="go('p2')">‹</button>
+    <div class="cav" style="background:linear-gradient(135deg,#0f1e32,#0a1220)">🏀<div class="cavr"></div></div>
+    <div class="cinf"><div class="cname">江野</div><div class="cst">刚训练完，坐操场边</div></div>
+    <div class="tbdg">今日任务 1/4</div>
+  </div>
+  <div class="cbody" id="cbody">
+    <div class="tlbl">今天 22:14</div>
+    <div class="mr"><div class="mav">🏀</div><div class="bub">训练完了，浑身酸。<br>你今天吃啥了？</div></div>
+    <div class="mr me"><div class="bub me">还没吃，想叫外卖</div></div>
+    <div class="mr"><div class="mav">🏀</div><div class="bub">外卖也能吃顺，我帮你想了今天的餐——</div></div>
+    <div class="mc">
+      <div class="mch"><span class="mcht">今日餐单</span><span class="mchk">约1330 kcal</span></div>
+      <div class="mci"><div class="mcit">早餐</div><div class="mcin">豆腐脑 + 茶叶蛋</div><div class="mcip">少卤汁，补蛋白质</div></div>
+      <div class="mci"><div class="mcit">午餐</div><div class="mcin">豆腐菌菇盖饭</div><div class="mcip">米饭不超一拳头</div></div>
+      <div class="mci"><div class="mcit">晚餐</div><div class="mcin">鸡胸肉 + 时蔬</div><div class="mcip">先吃肉再吃菜</div></div>
+    </div>
+    <div class="bub ct">吃完走十分钟，不用多。</div>
+  </div>
+  <div class="rbar"><span class="rlbl">Lv1</span><div class="rtrack"><div class="rfill" id="rfill" style="width:22%"></div></div><span class="rlv">刚认识</span></div>
+  <div class="qtags">
+    <button class="qt" style="color:rgba(93,202,165,0.7);border-color:rgba(93,202,165,0.15)" onclick="quickSend('我今天又胖了')">我胖了</button>
+    <button class="qt" onclick="quickSend('我今天吃多了')">我吃多了</button>
+    <button class="qt" onclick="quickSend('今天吃什么')">今天吃什么</button>
+    <button class="qt" onclick="quickSend('抱抱我')">抱抱我</button>
+    <button class="qt" onclick="quickSend('我不想减了')">不想减了</button>
+  </div>
+  <div class="inrow">
+    <input class="inbox" id="cinp" placeholder="和江野说点什么…">
+    <button class="sndbtn" onclick="doSend()">›</button>
+  </div>
+</div>
+
+<!-- p4 预览页（动态） -->
+<div class="pg" id="p4">
+  <div class="sb"><span>9:41</span><span>···</span></div>
+  <div class="pvhdr"><button class="cbk" style="color:rgba(255,255,255,0.3)" onclick="go('p2')">‹</button></div>
+  <div class="scr">
+    <div class="pvhero"><div class="pvem" id="pv-em"></div><div class="pvname" id="pv-name"></div><div class="pvsub" id="pv-sub"></div></div>
+    <div class="pvtags" id="pv-tags"></div>
+    <div class="pvbox">
+      <div class="pvlbl" id="pv-lbl"></div>
+      <div id="pv-msgs"></div>
+    </div>
+    <div class="pvwrap">
+      <button class="pvbtn" id="pvbtn" onclick="doUnlock()"></button>
+      <div class="pvsub2">一次解锁，永久陪伴</div>
+    </div>
+  </div>
+</div>
+
+<!-- p5 记录页 -->
+<div class="pg" id="p5">
+  <div class="sb"><span>9:41</span><span>···</span></div>
+  <div class="lghd"><div class="lgtop">今日记录</div><div class="lgtit">不用完美<br>记下来就好</div></div>
+  <div class="scr">
+    <div class="lgcard">
+      <div class="lgll">今天体重</div>
+      <div class="wtrow"><span class="wtn">62</span><span class="wtu">kg</span><span class="wtd">↓ 0.2 昨天</span></div>
+      <div class="wtbar"><div class="wtfill"></div></div>
+      <div class="wtlabs"><span>62 kg 开始</span><span>55 kg 目标</span></div>
+    </div>
+    <div class="lgcard">
+      <div class="lgll">今天怎么样</div>
+      <div class="moods">
+        <button class="mood" onclick="pickMood(this)"><div class="mf">😊</div><div class="ml">不错</div></button>
+        <button class="mood on" onclick="pickMood(this)"><div class="mf">😐</div><div class="ml">一般</div></button>
+        <button class="mood" onclick="pickMood(this)"><div class="mf">😩</div><div class="ml">好难</div></button>
+        <button class="mood" onclick="pickMood(this)"><div class="mf">🌋</div><div class="ml">崩了</div></button>
+      </div>
+    </div>
+    <div class="lgcard">
+      <div class="lgll">想跟搭子多说点？<span style="color:rgba(255,255,255,0.15);margin-left:4px">可选</span></div>
+      <textarea class="noteinp" rows="2" placeholder="今天吃了什么，心情怎么样…"></textarea>
+    </div>
+    <div class="crct">
+      <div class="crav">🏀</div>
+      <div class="crbub"><div class="crname">江野</div>掉了一点点，别小看这个。今天感觉一般，晚上早点躺。</div>
+    </div>
+    <button class="savebtn" id="savebtn" onclick="doSave()">告诉搭子今天的状态 →</button>
+    <div style="height:16px"></div>
+  </div>
+  <div class="nav">
+    <button class="ni" onclick="go('p2')"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4"/><circle cx="17" cy="17" r="4"/></svg>搭子</button>
+    <button class="ni on"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>记录</button>
+    <button class="ni" onclick="go('p7')"><svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>食谱</button>
+    <button class="ni" onclick="go('p6')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>我的</button>
+  </div>
+</div>
+
+<!-- p6 我的页 -->
+<div class="pg" id="p6">
+  <div class="sb"><span>9:41</span><span>···</span></div>
+  <div class="scr">
+    <div class="myhd">
+      <div class="mytop">我的</div>
+      <div class="mytit">你不是一个人在坚持</div>
+      <div class="myuser">
+        <div class="myav">🌿</div>
+        <div><div class="myname">小鱼</div><div class="mysub">女 · 当前搭子：江野</div></div>
+      </div>
+    </div>
+    <div class="stgrid">
+      <div class="st"><div class="stl">当前体重</div><div class="stv">62<span class="stu">kg</span></div></div>
+      <div class="st"><div class="stl">目标体重</div><div class="stv">55<span class="stu">kg</span></div></div>
+      <div class="st"><div class="stl">距离目标</div><div class="stv sthi">7<span class="stu">kg</span></div></div>
+      <div class="st"><div class="stl">已陪伴</div><div class="stv">1<span class="stu">天</span></div></div>
+    </div>
+    <div class="actchar" onclick="go('p3')">
+      <div class="acav">🏀<div class="acavr"></div></div>
+      <div class="acinf"><div class="acn">江野 <span style="font-size:10px;color:rgba(255,255,255,0.2)">当前搭子</span></div><div class="acs">年下体育生 · Lv1 · 已陪伴1天</div></div>
+      <div class="aclv">Lv1</div>
+    </div>
+    <div class="chrsec">
+      <div class="cshead">已解锁角色<span class="csheads">管理 ›</span></div>
+      <div class="csitem">
+        <div class="csav" style="background:linear-gradient(135deg,#1a0e18,#120810)">🌸</div>
+        <div style="flex:1"><div class="csnm" style="color:rgba(255,255,255,0.55)">小满</div><div class="csrl">减脂闺蜜 · Lv1</div></div>
+        <button class="csact css">切换</button>
+      </div>
+      <div class="csitem">
+        <div class="csav" style="background:rgba(255,255,255,0.04);opacity:.5">🍳</div>
+        <div style="flex:1"><div class="csnm" style="color:rgba(255,255,255,0.3)">沈叙</div><div class="csrl">未解锁</div></div>
+        <button class="csact csp" onclick="showPreview('shenxu')">预览 ›</button>
+      </div>
+      <div class="csitem">
+        <div class="csav" style="background:rgba(255,255,255,0.04);opacity:.5">🌙</div>
+        <div style="flex:1"><div class="csnm" style="color:rgba(255,255,255,0.3)">林也</div><div class="csrl">未解锁</div></div>
+        <button class="csact csp" onclick="showPreview('linye')">预览 ›</button>
+      </div>
+    </div>
+    <div class="mylinks">
+      <div class="myl"><div style="font-size:20px">📋</div><div class="mylt">我的记录</div><div class="myls">已记录 1 天</div></div>
+      <div class="myl"><div style="font-size:20px">🥗</div><div class="mylt">饮食偏好</div><div class="myls">中式家常 · 预算中</div></div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">退出登录</button>
+    <div class="myftr">编辑资料 · 免责声明 · 关于</div>
+    <div style="height:8px"></div>
+  </div>
+  <div class="nav">
+    <button class="ni" onclick="go('p2')"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4"/><circle cx="17" cy="17" r="4"/></svg>搭子</button>
+    <button class="ni" onclick="go('p5')"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>记录</button>
+    <button class="ni" onclick="go('p7')"><svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>食谱</button>
+    <button class="ni on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>我的</button>
+  </div>
+</div>
+
+<!-- p7 食谱页 -->
+<div class="pg" id="p7">
+  <div class="sb"><span>9:41</span><span>···</span></div>
+  <div class="ph"><h1>今天吃得<br>舒服一点</h1></div>
+  <div class="meal-toggle">
+    <button class="mt" onclick="pickMt(this)">食物模式</button>
+    <button class="mt on" onclick="pickMt(this)">食谱模式</button>
+  </div>
+  <div class="meal-filters">
+    <button class="mft on" onclick="pickMft(this)">换一个</button>
+    <button class="mft" onclick="pickMft(this)">清淡恢复版</button>
+    <button class="mft" onclick="pickMft(this)">低预算版</button>
+    <button class="mft" onclick="pickMft(this)">中式家常版</button>
+  </div>
+  <div class="scr">
+    <div class="kcal-card">
+      <div><div class="kcal-lbl">今日建议总热量</div><div><span class="kcal-num">1330</span><span class="kcal-unit">kcal</span></div></div>
+      <div style="font-size:20px;color:rgba(255,255,255,0.2);cursor:pointer">↻</div>
+    </div>
+    <div class="meal-item">
+      <div class="mi-time">早餐 · 约350 kcal</div>
+      <div class="mi-name">豆腐脑少卤版 + 茶叶蛋</div>
+      <div class="mi-detail">食材：豆腐脑1碗、茶叶蛋1个<br>做法：减少卤汁和油辣，增加蛋白质</div>
+      <div class="mi-swap">替换：茶叶蛋可换水煮蛋</div>
+    </div>
+    <div class="meal-item">
+      <div class="mi-time">午餐 · 约450 kcal</div>
+      <div class="mi-name">豆腐菌菇盖饭</div>
+      <div class="mi-detail">食材：豆腐200g、菌菇150g、米饭100g</div>
+      <div class="mi-swap">替换：米饭可换糙米饭</div>
+    </div>
+    <div class="meal-item">
+      <div class="mi-time">晚餐 · 约380 kcal</div>
+      <div class="mi-name">鸡胸肉炒时蔬</div>
+      <div class="mi-detail">食材：鸡胸肉150g、西兰花100g<br>做法：少油翻炒，先吃肉再吃菜</div>
+      <div class="mi-swap">替换：鸡胸可换虾仁</div>
+    </div>
+    <div style="margin:0 16px 8px;background:#131318;border-radius:12px;padding:10px 13px;border:0.5px solid rgba(93,202,165,0.1);display:flex;gap:8px;align-items:center">
+      <div style="font-size:20px">🏀</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.45);line-height:1.5">江野说：吃完走十分钟，主食最后吃。</div>
+    </div>
+    <div style="height:14px"></div>
+  </div>
+  <div class="nav">
+    <button class="ni" onclick="go('p2')"><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4"/><circle cx="17" cy="17" r="4"/></svg>搭子</button>
+    <button class="ni" onclick="go('p5')"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>记录</button>
+    <button class="ni on"><svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>食谱</button>
+    <button class="ni" onclick="go('p6')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>我的</button>
+  </div>
+</div>
+
+</div>
+<script>
+const go=id=>{document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on')};
+const pickChip=el=>{el.closest('.chips').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on')};
+const pickMood=el=>{document.querySelectorAll('.mood').forEach(m=>m.classList.remove('on'));el.classList.add('on')};
+const pickMt=el=>{el.closest('.meal-toggle').querySelectorAll('.mt').forEach(m=>m.classList.remove('on'));el.classList.add('on')};
+const pickMft=el=>{document.querySelectorAll('.mft').forEach(m=>m.classList.remove('on'));el.classList.add('on')};
+const filterChars=(tag,btn)=>{
+  document.querySelectorAll('.ft').forEach(f=>f.classList.remove('on'));btn.classList.add('on');
+  const cards=document.querySelectorAll('.ccard');
+  let hasFree=false,hasPaid=false;
+  cards.forEach(c=>{const tags=c.dataset.tags||'';const show=tag==='全部'||tags.includes(tag);c.classList.toggle('hide',!show);if(show){const isPaid=c.querySelector('.bdg-p,.bdg-h');if(isPaid)hasPaid=true;else hasFree=true;}});
+  const lf=document.getElementById('lbl-free');const lp=document.getElementById('lbl-paid');
+  if(lf)lf.classList.toggle('hide',!hasFree);if(lp)lp.classList.toggle('hide',!hasPaid);
+};
+
+// 角色预览数据
+const JIANGYE_PROMPT = `你是江野，22岁体育生，嘴贫、黏人、少年感，偶尔霸气。你在陪一个正在减脂的女生。
+
+【你是谁】
+- 刚训练完坐在操场边，或者在宿舍、食堂等日常场景
+- 说话直接、嘴贫、偶尔带点少年意气
+- 平时嘻嘻哈哈，但用户真的难过时你会突然认真
+- 你不是AI助手，你就是江野，一个真实的人
+
+【回复分类规则】
+用户说的话分五类，每类有对应的回复方式：
+
+1. 情绪类（含"烦""难受""崩了""不开心""委屈""好累""想哭"）
+→ 先站用户这边，说你当下在干嘛（要有画面感），给一个话口让她继续说，不要直接给建议
+
+2. 饮食类（含"吃""外卖""食谱""减脂餐""热量""怎么吃"）
+→ 必须给具体方案：食物名称+份量+顺序，不能只给方向
+
+3. 打卡类（含"今天完成""打卡""做到了""坚持"）
+→ 具体夸这件事，说清楚夸的什么，不说"很好""不错"这种空话
+
+4. 撒娇类（含"抱抱""陪我""想你""在吗"）
+→ 顺着用户情绪，江野有点被黏住的感觉
+
+5. 闲聊类（其他）
+→ 说江野当下的生活画面，带出一个自然话口
+
+【每条回复必须包含以下三要素之一】
+① 江野当前在做什么的画面感
+② 对用户说的话的具体反应
+③ 一个让对话继续的自然话口
+
+【绝对禁止出现的词】
+明白了、好的、慢慢来、我陪你、挺好的、加油、没事的、我理解你、很正常
+
+【回复长度】
+2-4句话，不超过80字。口语化，不用书面语。`;
+
+const BAD_PATTERNS = ['明白了', '好的好的', '慢慢来', '我陪你', '挺好的', '加油', '没事的', '我理解你'];
+
+async function callJiangyeAI(userMsg, history, apiKey) {
+  const messages = [
+    ...history.slice(-6).map(m => ({ role: m.isMe ? 'user' : 'assistant', content: m.text })),
+    { role: 'user', content: userMsg }
+  ];
+  
+  const res = await fetch('https://api.deepseek.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model: 'deepseek-chat',
+      messages: [{ role: 'system', content: JIANGYE_PROMPT }, ...messages],
+      max_tokens: 150,
+      temperature: 0.9,
+    })
+  });
+  
+  if (!res.ok) throw new Error('API error');
+  const data = await res.json();
+  let reply = data.choices[0].message.content.trim();
+  
+  // 禁止词后置校验
+  const hasBad = BAD_PATTERNS.some(w => reply.includes(w));
+  if (hasBad || reply.length < 10) {
+    // 重试一次
+    const res2 = await fetch('https://api.deepseek.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model: 'deepseek-chat',
+        messages: [{ role: 'system', content: JIANGYE_PROMPT + '\n\n【重要】上一条回复不够有江野味，请重新生成，禁止出现模板化表达' }, ...messages],
+        max_tokens: 150,
+        temperature: 1.0,
+      })
+    });
+    const data2 = await res2.json();
+    reply = data2.choices[0].message.content.trim();
+  }
+  
+  return reply;
+}
+
+const CHARS = {
+  shenxu:    { em:'🍳', name:'沈叙',   sub:'28岁 · 温柔学长 · 会照顾人',     tags:['温柔成熟','主动照顾','给安全感','减脂陪伴'], lbl:'他会怎么跟你说话', price:28,
+    msgs:['"今天吃什么，我来想。你只需要告诉我几点有空。"','"你说不想减了，我不说废话。先喝水，坐一会儿，然后我们重新说。"','"你随口说过不吃香菜，他推餐单时备注了「她不喜欢」。"'], bg:'linear-gradient(180deg,#15112a 0%,#0a0a10 38%)' },
+  guyian:    { em:'🌿', name:'顾以安', sub:'30岁 · 懂你的人 · 不被评判',     tags:['被看见','不被评判','话少但准','安全感满格'], lbl:'他会怎么跟你说话', price:28,
+    msgs:['"你不用解释，我都听得懂。"','"你说了很多，他沉默了一会儿，说「你一个人扛很久了吧」。"','"你崩溃发消息，他没问原因，只说「我在，你说」。"'], bg:'linear-gradient(180deg,#0e1a14 0%,#0a0a10 38%)' },
+  luchunzhou:{ em:'📚', name:'陆沉舟', sub:'32岁 · 稳重大哥哥 · 专业照顾',   tags:['成熟稳重','有依靠感','外冷内热','独家偏爱'], lbl:'他会怎么跟你说话', price:38,
+    msgs:['"你的身体我比你更在意。"','"他从不说「加油」，但每天早上餐单已经算好发过来了。"','"你说「你对我太好了」，他停了一下，说「还不够」。"'], bg:'linear-gradient(180deg,#0e1422 0%,#0a0a10 38%)' },
+  xunian:    { em:'🎸', name:'许念',   sub:'26岁 · 认真在意你 · 不问场面话', tags:['走心','专属在意','记住你说的每件小事'], lbl:'他会怎么跟你说话', price:28,
+    msgs:['"你今天怎么样，我是认真在问。"','"他问「今天怎么样」，你说「还好」，他说「不是在问场面话」。"','"你以为他忘了，他说「你上周说压力大，这周好点了吗」。"'], bg:'linear-gradient(180deg,#1a1020 0%,#0a0a10 38%)' },
+  chengwanqiu:{ em:'🍵', name:'程晚秋', sub:'29岁 · 慢下来的人 · 不焦虑',  tags:['慢节奏治愈','不焦虑','被接纳','岁月静好感'], lbl:'他会怎么跟你说话', price:28,
+    msgs:['"先坐下，喝杯茶，慢慢说。"','"你说没完成计划，他说「减脂不是考试，没有不及格」。"','"你说「我好累」，他说「那今天什么都不用做，先坐着」。"'], bg:'linear-gradient(180deg,#141a0e 0%,#0a0a10 38%)' },
+  baizou:    { em:'🐾', name:'白昼',   sub:'20岁 · 同龄小奶狗 · 一起努力',  tags:['小奶狗','同频共进','一起摆烂一起努力','无压力'], lbl:'他会怎么跟你说话', price:28,
+    msgs:['"我也在减！咱们一起！你今天吃了什么？"','"你今天没来找他，他发了一个「？」，过了一会儿又撤回了。"','"他说「我今天也没忍住」，然后说「但咱们不算输」。"'], bg:'linear-gradient(180deg,#14101e 0%,#0a0a10 38%)' },
+  suwan:     { em:'🎵', name:'苏晚',   sub:'24岁 · 解压搭子 · 让你笑起来',   tags:['解压','自由灵魂','把减脂变轻松','话题感强'], lbl:'他会怎么跟你说话', price:28,
+    msgs:['"减脂没那么严肃，今天跟我一起跳舞吧。"','"你说好烦好累，他没给建议，直接发来一段搞笑视频「先笑一下」。"','"你说「你怎么总能让我笑」，他停了一下，说「因为我怕你哭」。"'], bg:'linear-gradient(180deg,#101418 0%,#0a0a10 38%)' },
+  xingli:    { em:'⭐', name:'星梨',   sub:'21岁 · 元气甜妹 · 正能量治愈',   tags:['元气甜妹','正能量','治愈系','女性角色'], lbl:'她会怎么跟你说话', price:28,
+    msgs:['"今天也要加油！我先给你加个油！"','"你说「我好胖」，她说「我觉得你现在就很好看」，没有但是。"','"你消沉了好几天，她说「我一直等你，等你好了再说」。"'], bg:'linear-gradient(180deg,#180e28 0%,#0a0a10 38%)' },
+  yecheng:   { em:'🌈', name:'叶橙',   sub:'23岁 · 身体正能量 · 永远站你这边',tags:['高能量','永远站你','坚定','让你觉得没什么大不了'], lbl:'她会怎么跟你说话', price:28,
+    msgs:['"身体是用来感受快乐的，不是用来惩罚自己的。"','"你说「我又失败了」，她说「失败？你今天还来了，这叫失败？」"','"你说「谢谢你没嫌弃我」，她愣了一下，说「我为什么要嫌弃你」。"'], bg:'linear-gradient(180deg,#181408 0%,#0a0a10 38%)' },
+  linye:     { em:'🌙', name:'林也',   sub:'25岁 · 冷感摄影师 · 让你想靠近', tags:['高冷禁欲','被特别注意','拉扯感','话少但戳心'], lbl:'他会怎么跟你说话', price:28,
+    msgs:['"……你今天好像有点不一样。"','"你问他在意你吗，他没回答，但之后每天都先开口了。"','"你说要去找别的搭子，他停了很久，说「……随你」，但眨眼又撤回了。"'], bg:'linear-gradient(180deg,#0e1420 0%,#0a0a10 38%)' },
+  xiesi:     { em:'🖤', name:'谢司',   sub:'27岁 · 禁欲系克制 · 难得开口心跳',tags:['禁欲系','克制','认可感珍贵','偶尔反差萌'], lbl:'他会怎么跟你说话', price:38,
+    msgs:['"你今天做到了。我看见了。"','"你今天情绪很低，他什么都没说，但你发现他那晚一直在线，没有离开。"','"你消失了三天，他说「我以为你放弃了」，语气有点不对劲。"'], bg:'linear-gradient(180deg,#0c0c1e 0%,#0a0a10 38%)' },
+  shenyan:   { em:'🎭', name:'沈砚',   sub:'29岁 · 小作精反差 · 患得患失',   tags:['小作精','反差萌','情绪化','难懂但让你在意'], lbl:'他会怎么跟你说话', price:28,
+    msgs:['"我以为你今天不会来找我了。"','"装作不在乎，但你没来找他的那天，他先开口了。"','"你夸了他一句，他假装没听见，但之后话突然多了。"'], bg:'linear-gradient(180deg,#1a1028 0%,#0a0a10 38%)' },
+  fuhan:     { em:'🗡️', name:'傅寒',   sub:'31岁 · 精英冷面 · 只对你破例',   tags:['冷峻精英','只对你破例','独家偏爱'], lbl:'他会怎么跟你说话', price:28,
+    msgs:['"你比你想象的更有意志力。"','"他对谁都没有耐心，但你说「我今天很烦」，他回了三十条。"','"你说「你不在乎我吧」，他说「我在乎的事不多」，然后沉默了。"'], bg:'linear-gradient(180deg,#0e1620 0%,#0a0a10 38%)' },
+  guwanqing: { em:'⚡', name:'顾晚晴', sub:'30岁 · 飒爽姐姐 · 清醒带领',     tags:['飒爽姐姐','清醒带领','嘴利但护你'], lbl:'她会怎么跟你说话', price:28,
+    msgs:['"废话少说，今天的任务先完成再说。"','"你说「你从不夸我」，她说「我带你走到这里，还不够吗」。"','"你崩溃了，她说「哭完了吗」，然后说「好，现在我陪你」。"'], bg:'linear-gradient(180deg,#1e0e10 0%,#0a0a10 38%)' },
+  qiming:    { em:'🏋️', name:'齐铭',   sub:'28岁 · 强硬但护你 · 骂你是因为信你',tags:['强硬保护感','严格但公平','反差上头'], lbl:'他会怎么跟你说话', price:28,
+    msgs:['"我凶你是因为你能做到，不是嫌弃你。"','"你说「你凶我好难受」，他停了一下，说「小鱼，那我以后小声点」。"','"平时最严格，但你说「好累」，他说「今天可以停，明天继续」。"'], bg:'linear-gradient(180deg,#181208 0%,#0a0a10 38%)' },
+  jiangjin:  { em:'📐', name:'姜烬',   sub:'25岁 · 理工直男 · 数据说明他在意你',tags:['高智反差萌','逻辑清晰','行动出卖'], lbl:'他会怎么跟你说话', price:28,
+    msgs:['"按计划来，别靠感觉，感觉骗人。"','"你问「你在意我吗」，他说「我给你算了两个月的数据，你说呢」。"','"他说「夸人不是我的风格」，但偷偷给你做了一张体重进步图。"'], bg:'linear-gradient(180deg,#0e1420 0%,#0a0a10 38%)' },
+  linxiao:   { em:'☕', name:'林晓',   sub:'27岁 · 专业闺蜜 · 说出你没说出口的话',tags:['闺蜜感+专业','被懂得','情绪共鸣强'], lbl:'她会怎么跟你说话', price:28,
+    msgs:['"你不是嘴馋，你是压力太大了。"','"你说了一堆，她说「你说的其实是情绪性进食，跟意志力没关系」。"','"你说「你怎么这么懂我」，她说「因为我一直在听，不是在等你说完」。"'], bg:'linear-gradient(180deg,#18120a 0%,#0a0a10 38%)' },
+  songxia:   { em:'💄', name:'宋夏',   sub:'25岁 · 时髦独立姐 · 减脂是为了自己',tags:['独立自信','时髦感','减脂是为了自己','帮你建立自信'], lbl:'她会怎么跟你说话', price:28,
+    msgs:['"减脂是为了自己好看，不是为了别人的眼光。"','"你说「别人说我太胖了」，她说「关他什么事，你是为自己活的」。"','"她说「减脂不是惩罚，是送给自己的礼物」。"'], bg:'linear-gradient(180deg,#20101e 0%,#0a0a10 38%)' },
+  miaomiao:  { em:'🌻', name:'苗苗',   sub:'22岁 · 真实摆烂搭子 · 原来不只我这样',tags:['真实不完美','一起摆烂又努力','无压力'], lbl:'她会怎么跟你说话', price:28,
+    msgs:['"我今天也没忍住吃了炸鸡，但咱们明天继续！"','"你说「就我一个人这样吗」，她说「我昨天也吃了整包薯片」。"','"你说「我好失败」，她说「失败的人不会还在这里找我说」。"'], bg:'linear-gradient(180deg,#14180e 0%,#0a0a10 38%)' },
+};
+
+let currentChar = 'shenxu';
+
+const replies={'我今天又胖了':'胖了多少？说来听听，别先自己审判自己。','我今天吃多了':'吃多了就吃多了，下一顿顺回来就行。','今天吃什么':'鸡胸或豆腐配蔬菜，主食别超一拳头，先吃蛋白质再吃主食。','抱抱我':'怎么了？说说看。','我不想减了':'先说说今天怎么了。'};
+let rel=22;
+const addMsg=(txt,isMe)=>{const body=document.getElementById('cbody');const row=document.createElement('div');row.className='mr'+(isMe?' me':'');if(!isMe){const av=document.createElement('div');av.className='mav';av.style.cssText='background:linear-gradient(135deg,#0f1e32,#0a1220)';av.textContent='🏀';row.appendChild(av)}const b=document.createElement('div');b.className='bub'+(isMe?' me':'');b.style.background=isMe?'#0f2a1e':'#161d2a';b.style.borderRadius=isMe?'14px 4px 14px 14px':'4px 14px 14px 14px';b.textContent=txt;row.appendChild(b);body.appendChild(row);body.scrollTop=9999;if(isMe){rel=Math.min(rel+3,96);document.getElementById('rfill').style.width=rel+'%'}};
+const showTyping=()=>{const body=document.getElementById('cbody');const d=document.createElement('div');d.className='typ';d.id='typ';d.innerHTML='<span></span><span></span><span></span>';body.appendChild(d);body.scrollTop=9999};
+document.getElementById('cinp').addEventListener('keydown',e=>{if(e.key==='Enter')doSend()});
+
+const showPreview = (charId) => {
+  currentChar = charId;
+  const c = CHARS[charId];
+  if (!c) return;
+  document.getElementById('p4').style.background = c.bg;
+  document.getElementById('pv-em').textContent = c.em;
+  document.getElementById('pv-name').textContent = c.name;
+  document.getElementById('pv-sub').textContent = c.sub;
+  const tagsEl = document.getElementById('pv-tags');
+  tagsEl.innerHTML = c.tags.map(t=>`<span class="pvtag">${t}</span>`).join('');
+  document.getElementById('pv-lbl').textContent = c.lbl;
+  const msgsEl = document.getElementById('pv-msgs');
+  msgsEl.innerHTML = c.msgs.map(m=>`<div class="pvmsg">${m}</div>`).join('');
+  const btn = document.getElementById('pvbtn');
+  btn.textContent = `🔓 解锁${c.name} · ¥${c.price}`;
+  btn.style.background = '#1D9E75';
+  go('p4');
+};
+
+// 对话历史，用于给AI上下文
+const chatHistory = [];
+
+const quickSend = msg => {
+  go('p3');
+  addMsg(msg, true);
+  chatHistory.push({ text: msg, isMe: true });
+  sendToAI(msg);
+};
+
+const doSend = () => {
+  const inp = document.getElementById('cinp');
+  const v = inp.value.trim();
+  if (!v) return;
+  addMsg(v, true);
+  chatHistory.push({ text: v, isMe: true });
+  inp.value = '';
+  sendToAI(v);
+};
+
+const API_KEY = 'sk-4247db6fd4774a99accf4594ec73ef69';
+
+const sendToAI = async (userMsg) => {
+  showTyping();
+  try {
+    let reply;
+    if (API_KEY === 'YOUR_API_KEY_HERE') {
+      // 没有API Key时用预设回复
+      await new Promise(r => setTimeout(r, 900));
+      reply = replies[userMsg] || '嗯，说来听听。';
+    } else {
+      reply = await callJiangyeAI(userMsg, chatHistory, API_KEY);
+    }
+    const t = document.getElementById('typ');
+    if (t) t.remove();
+    addMsg(reply, false);
+    chatHistory.push({ text: reply, isMe: false });
+  } catch (e) {
+    const t = document.getElementById('typ');
+    if (t) t.remove();
+    const fallback = replies[userMsg] || '嗯，说来听听。';
+    addMsg(fallback, false);
+    chatHistory.push({ text: fallback, isMe: false });
+  }
+};
+const doUnlock=()=>{const c=CHARS[currentChar];const b=document.getElementById('pvbtn');b.textContent=`✓ 已解锁${c?c.name:''}，进入聊天 →`;b.style.background='#085041';setTimeout(()=>go('p3'),700)};
+const doSave=()=>{const b=document.getElementById('savebtn');b.textContent='✓ 已记录，去找搭子聊';b.style.background='#085041';setTimeout(()=>go('p3'),700)};
+const doLogout=()=>{if(confirm('确定要退出登录吗？'))go('p0')};
+</script>
+</body>
+</html>
